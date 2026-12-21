@@ -1,0 +1,38 @@
+/* Aviso de cookies e janela do WhatsApp (fabrik-site.js). Cores do site nas variáveis abaixo. */
+:root{--fabrik-escuro:#111d4d;--fabrik-destaque:#0096d7;--fabrik-texto-destaque:#fff;--fabrik-texto:#212121;--fabrik-suave:#64708a;--fabrik-fundo:#f4f5fa;--fabrik-linha:#dbe2ef}
+.fabrik-cookies{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;width:min(760px,calc(100% - 32px));display:flex;align-items:center;gap:22px;padding:18px 20px 18px 26px;background:var(--fabrik-escuro);color:#e3e8f0;border:1px solid #ffffff22;border-radius:24px;box-shadow:0 18px 40px #00000040;font-family:inherit;animation:fabrik-entra .35s ease-out;box-sizing:border-box}
+.fabrik-cookies p{flex:1;margin:0;font-size:14px;line-height:1.6}
+.fabrik-cookies strong{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.fabrik-cookies-botoes{display:flex;gap:10px;flex-shrink:0}
+.fabrik-cookies-botoes button{border-radius:40px;padding:13px 20px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.fabrik-recusar{background:transparent;color:#fff;border:1px solid #ffffff55}
+.fabrik-recusar:hover{border-color:#fff}
+.fabrik-aceitar{background:var(--fabrik-destaque);color:var(--fabrik-texto-destaque);border:1px solid var(--fabrik-destaque)}
+.fabrik-aceitar:hover{transform:translateY(-2px)}
+.fabrik-cookies-botoes button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fabrik-link-cookies{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@keyframes fabrik-entra{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:600px){.fabrik-cookies{flex-direction:column;align-items:stretch;gap:14px;bottom:12px;padding:18px}.fabrik-cookies-botoes button{flex:1}}
+
+.fabrik-whats{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:24px;background:#fff;color:var(--fabrik-texto);box-shadow:0 30px 70px #00000059;overflow:auto;font-family:inherit}
+.fabrik-whats::backdrop{background:#000000a0;backdrop-filter:blur(4px)}
+.fabrik-whats[open]{animation:fabrik-janela .25s ease-out}
+.fabrik-whats .fabrik-whats-form{position:relative;display:grid;grid-template-columns:1fr;gap:8px;padding:30px 28px 24px;margin:0;background:#fff;color:var(--fabrik-texto)}
+.fabrik-whats-form h2{margin:0 36px 2px 0;font-size:24px;line-height:1.2;color:var(--fabrik-escuro)}
+.fabrik-whats-texto{margin:0 0 10px;color:var(--fabrik-suave);font-size:15px;line-height:1.5}
+.fabrik-whats-form label{font-size:14px;font-weight:700;color:var(--fabrik-escuro);margin-top:6px}
+.fabrik-whats-form label span{display:inline;font-weight:400;color:var(--fabrik-suave)}
+.fabrik-whats-form input,.fabrik-whats-form select{width:100%;box-sizing:border-box;min-height:50px;padding:0 16px;border:1px solid var(--fabrik-linha);border-radius:16px;background:var(--fabrik-fundo);font:inherit;font-size:16px;color:var(--fabrik-texto)}
+.fabrik-whats-form input:focus,.fabrik-whats-form select:focus{outline:3px solid var(--fabrik-destaque);outline-offset:1px;border-color:transparent}
+.fabrik-isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fabrik-whats-erro{margin:4px 0 0;padding:10px 12px;border-radius:12px;background:#ffe9e7;color:#9b1c13;font-size:14px}
+.fabrik-whats-continuar{margin-top:12px;min-height:54px;border:0;border-radius:40px;background:#1fa855;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:transform .2s,background .2s}
+.fabrik-whats-continuar:hover{background:#178a45;transform:translateY(-2px)}
+.fabrik-whats-continuar:focus-visible,.fabrik-whats-fechar:focus-visible{outline:3px solid var(--fabrik-destaque);outline-offset:3px}
+.fabrik-whats-aviso{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--fabrik-suave);text-align:center}
+.fabrik-whats-fechar{position:absolute;top:16px;right:16px;width:40px;height:40px;border:0;border-radius:50%;background:var(--fabrik-fundo);color:var(--fabrik-escuro);font-size:24px;line-height:1;cursor:pointer}
+.fabrik-whats-fechar:hover{background:var(--fabrik-linha)}
+@keyframes fabrik-janela{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.fabrik-whats .fabrik-whats-form{padding:26px 20px 20px}.fabrik-whats-form h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.fabrik-cookies,.fabrik-whats[open]{animation:none}.fabrik-whats-continuar{transition:none}}
+.fabrik-rodape{margin:14px 0 0;font-size:13px;opacity:.85;text-align:center}

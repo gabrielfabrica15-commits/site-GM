@@ -39,5 +39,7 @@ condoForm?.addEventListener('submit', event => {
   ].join('\n');
 
   formStatus.textContent = 'Abrindo o WhatsApp com os dados da consulta...';
+  // Fabrik: grava o lead com a origem da visita (fabrik-site.js); o WhatsApp abre sem esperar.
+  window.fabrikSite?.enviarLead({ nome: data.get('name'), telefone: data.get('phone'), plano: 'Condomínio' }, 'formulario');
   window.open(`https://wa.me/551141118164?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
 });

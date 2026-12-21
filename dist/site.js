@@ -252,6 +252,14 @@ async function sendLead(form, action, address) {
   return { queued: true, payload };
 }
 
+// Fabrik: grava o lead com a origem da visita (fabrik-site.js). A planilha continua recebendo.
+function sendToFabrik(form, action) {
+  if (!window.fabrikSite) return Promise.resolve(false);
+  const data = new FormData(form);
+  const plano = action === 'PLANO' ? String(data.get('plan') || '') : 'Consulta de cobertura';
+  return window.fabrikSite.enviarLead({ nome: data.get('name'), telefone: data.get('phone'), plano }, 'formulario', 2500);
+}
+
 async function handleFormSubmit(event, action) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -260,6 +268,7 @@ async function handleFormSubmit(event, action) {
   const formStatus = action === 'PLANO' ? status : form.querySelector('.coverage-status');
   button.disabled = true;
   formStatus.textContent = 'Registrando sua solicitação…';
+  const fabrik = sendToFabrik(form, action);
   const address = await lookupCep(form.elements.cep);
   try {
     const result = await sendLead(form, action, address);
@@ -269,6 +278,7 @@ async function handleFormSubmit(event, action) {
   } catch (_) {
     formStatus.textContent = 'Abrindo o WhatsApp para você consultar o valor. O registro automático será conferido.';
   }
+  await fabrik;
   window.location.href = whatsappUrl(form, action, address);
   window.setTimeout(() => { button.disabled = false; }, 1200);
 }

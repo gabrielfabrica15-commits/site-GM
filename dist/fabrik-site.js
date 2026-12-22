@@ -3,7 +3,8 @@
  * O mesmo arquivo vai em todos os sites; muda só o que está na tag <script>:
  *   <script id="fabrik-script" async src="https://coleta.camelfabrica.tech/t/CHAVE.js"></script>
  *   <script src="fabrik-site.js" defer data-marca="Nome da empresa"
- *           data-planos="Plano A|Plano B"></script>
+ *           data-planos="Plano A|Plano B" data-pixel-meta="ID do Pixel"></script>
+ *   (data-pixel-meta é opcional: sem ele, nada da Meta é carregado.)
  *
  * - Script do Fabrik (fabrik-script): descobre de onde a pessoa veio. Sem o
  *   "Aceitar" ele não guarda identificador no navegador; só registra o lead.
@@ -15,6 +16,9 @@
  * - Janela do WhatsApp: todo link de WhatsApp pede antes nome, WhatsApp e,
  *   se quiser, o plano; o lead vai ao Fabrik e o WhatsApp abre na hora.
  *   Quem já mandou um formulário nesta visita vai direto.
+ * - Pixel da Meta: só carrega depois do "Aceitar" (quem recusa não é
+ *   rastreado pela Meta). Registra a visita (PageView) e, a cada lead
+ *   enviado, o evento Lead com o nome do plano; nunca nome nem telefone.
  * No navegador só fica a escolha dos cookies e a marca "já preencheu";
  * nunca nome ou telefone.
  */
@@ -27,7 +31,9 @@
   var TELEFONE = /^[1-9][0-9]9[0-9]{8}$/;
   var COOKIES = 'fabrik_cookies';
   var CONTATO = 'fabrik_contato';
-  var aviso = null, janela = null, destino = null;
+  var PIXEL = (eu && eu.getAttribute('data-pixel-meta')) || '';
+  if (!/^[0-9]{10,20}$/.test(PIXEL)) PIXEL = '';
+  var aviso = null, janela = null, destino = null, pixelLigado = false;
 
   function ler(onde, chave) { try { return window[onde].getItem(chave); } catch (e) { return null; } }
   function gravar(onde, chave, valor) { try { window[onde].setItem(chave, valor); } catch (e) {} }
@@ -44,6 +50,35 @@
     });
   }
 
+  /* ---------- Pixel da Meta (só com o "Aceitar") ---------- */
+
+  function ligarPixel() {
+    if (!PIXEL || pixelLigado) return;
+    pixelLigado = true;
+    if (!window.fbq) {
+      // Código oficial da Meta, sem o <noscript> (sem JavaScript não há aviso nem aceite).
+      var f = window, n = f.fbq = function () {
+        if (n.callMethod) n.callMethod.apply(n, arguments); else n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n;
+      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(s);
+    }
+    window.fbq('consent', 'grant');
+    window.fbq('init', PIXEL);
+    window.fbq('track', 'PageView');
+  }
+
+  function desligarPixel() { if (pixelLigado && window.fbq) window.fbq('consent', 'revoke'); }
+
+  function pixelLead(plano) {
+    if (!pixelLigado || !window.fbq || ler('localStorage', COOKIES) !== 'sim') return;
+    window.fbq('track', 'Lead', plano ? { content_name: plano } : {});
+  }
+
   /* ---------- Aviso de cookies ---------- */
 
   function fecharAviso() { if (aviso) { aviso.remove(); aviso = null; } }
@@ -51,6 +86,7 @@
   function responder(aceitou) {
     gravar('localStorage', COOKIES, aceitou ? 'sim' : 'nao');
     fecharAviso();
+    if (aceitou) { if (pixelLigado) window.fbq('consent', 'grant'); else ligarPixel(); } else desligarPixel();
     comFabrik(function (fabrik) { if (aceitou) fabrik.consentir(); else fabrik.negar(); });
   }
 
@@ -75,6 +111,7 @@
 
   function enviarLead(lead, via, espera) {
     gravar('sessionStorage', CONTATO, '1');
+    pixelLead(lead.plano);
     var campos = { nome: lead.nome, telefone: lead.telefone, email: lead.email, procedimento: lead.plano || null };
     return new Promise(function (resolver) {
       var desistiu = setTimeout(function () { resolver(false); }, espera || 12000);
@@ -177,6 +214,7 @@
       item.addEventListener('click', function (evento) { evento.preventDefault(); mostrarAviso(); });
     });
     var escolha = ler('localStorage', COOKIES);
+    if (escolha === 'sim') ligarPixel();
     if (escolha === 'sim') comFabrik(function (fabrik) { if (!fabrik.aceito()) fabrik.consentir(); });
     else if (escolha !== 'nao') mostrarAviso();
   }

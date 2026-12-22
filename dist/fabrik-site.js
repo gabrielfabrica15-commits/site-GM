@@ -3,8 +3,10 @@
  * O mesmo arquivo vai em todos os sites; muda só o que está na tag <script>:
  *   <script id="fabrik-script" async src="https://coleta.camelfabrica.tech/t/CHAVE.js"></script>
  *   <script src="fabrik-site.js" defer data-marca="Nome da empresa"
- *           data-planos="Plano A|Plano B" data-pixel-meta="ID do Pixel"></script>
- *   (data-pixel-meta é opcional: sem ele, nada da Meta é carregado.)
+ *           data-planos="Plano A|Plano B" data-pixel-meta="ID do Pixel"
+ *           data-google-ads="AW-ID/rótulo da conversão"></script>
+ *   (data-pixel-meta e data-google-ads são opcionais: sem eles, nada da
+ *   Meta nem do Google é carregado.)
  *
  * - Script do Fabrik (fabrik-script): descobre de onde a pessoa veio. Sem o
  *   "Aceitar" ele não guarda identificador no navegador; só registra o lead.
@@ -19,6 +21,8 @@
  * - Pixel da Meta: só carrega depois do "Aceitar" (quem recusa não é
  *   rastreado pela Meta). Registra a visita (PageView) e, a cada lead
  *   enviado, o evento Lead com o nome do plano; nunca nome nem telefone.
+ * - Google Ads: igual ao Pixel. Só depois do "Aceitar"; a cada lead enviado,
+ *   a conversão (send_to = AW-ID/rótulo), sem dado da pessoa.
  * No navegador só fica a escolha dos cookies e a marca "já preencheu";
  * nunca nome ou telefone.
  */
@@ -33,7 +37,9 @@
   var CONTATO = 'fabrik_contato';
   var PIXEL = (eu && eu.getAttribute('data-pixel-meta')) || '';
   if (!/^[0-9]{10,20}$/.test(PIXEL)) PIXEL = '';
-  var aviso = null, janela = null, destino = null, pixelLigado = false;
+  var GOOGLE = (eu && eu.getAttribute('data-google-ads')) || '';
+  if (!/^AW-[0-9]{6,20}\/[A-Za-z0-9_-]{4,64}$/.test(GOOGLE)) GOOGLE = '';
+  var aviso = null, janela = null, destino = null, pixelLigado = false, googleLigado = false;
 
   function ler(onde, chave) { try { return window[onde].getItem(chave); } catch (e) { return null; } }
   function gravar(onde, chave, valor) { try { window[onde].setItem(chave, valor); } catch (e) {} }
@@ -79,6 +85,42 @@
     window.fbq('track', 'Lead', plano ? { content_name: plano } : {});
   }
 
+  /* ---------- Google Ads (só com o "Aceitar") ---------- */
+
+  var PERMITE = { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' };
+  var NEGA = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+
+  function ligarGoogle() {
+    if (!GOOGLE || googleLigado) return;
+    googleLigado = true;
+    var conta = GOOGLE.split('/')[0];
+    window.dataLayer = window.dataLayer || [];
+    if (!window.gtag) window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted',
+      ad_personalization: 'granted', analytics_storage: 'denied' });
+    window.gtag('js', new Date());
+    window.gtag('config', conta);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(conta);
+    document.head.appendChild(s);
+  }
+
+  function googleLead() {
+    if (!googleLigado || !window.gtag || ler('localStorage', COOKIES) !== 'sim') return;
+    window.gtag('event', 'conversion', { send_to: GOOGLE, transport_type: 'beacon' });
+  }
+
+  function anuncios(aceitou) {
+    if (aceitou) {
+      if (pixelLigado) window.fbq('consent', 'grant'); else ligarPixel();
+      if (googleLigado) window.gtag('consent', 'update', PERMITE); else ligarGoogle();
+    } else {
+      desligarPixel();
+      if (googleLigado && window.gtag) window.gtag('consent', 'update', NEGA);
+    }
+  }
+
   /* ---------- Aviso de cookies ---------- */
 
   function fecharAviso() { if (aviso) { aviso.remove(); aviso = null; } }
@@ -86,7 +128,7 @@
   function responder(aceitou) {
     gravar('localStorage', COOKIES, aceitou ? 'sim' : 'nao');
     fecharAviso();
-    if (aceitou) { if (pixelLigado) window.fbq('consent', 'grant'); else ligarPixel(); } else desligarPixel();
+    anuncios(aceitou);
     comFabrik(function (fabrik) { if (aceitou) fabrik.consentir(); else fabrik.negar(); });
   }
 
@@ -112,6 +154,7 @@
   function enviarLead(lead, via, espera) {
     gravar('sessionStorage', CONTATO, '1');
     pixelLead(lead.plano);
+    googleLead();
     var campos = { nome: lead.nome, telefone: lead.telefone, email: lead.email, procedimento: lead.plano || null };
     return new Promise(function (resolver) {
       var desistiu = setTimeout(function () { resolver(false); }, espera || 12000);
@@ -214,7 +257,7 @@
       item.addEventListener('click', function (evento) { evento.preventDefault(); mostrarAviso(); });
     });
     var escolha = ler('localStorage', COOKIES);
-    if (escolha === 'sim') ligarPixel();
+    if (escolha === 'sim') anuncios(true);
     if (escolha === 'sim') comFabrik(function (fabrik) { if (!fabrik.aceito()) fabrik.consentir(); });
     else if (escolha !== 'nao') mostrarAviso();
   }

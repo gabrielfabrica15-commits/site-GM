@@ -285,3 +285,15 @@ async function handleFormSubmit(event, action) {
 
 document.querySelector('#lead-form')?.addEventListener('submit', event => handleFormSubmit(event, 'PLANO'));
 document.querySelector('#coverage-form')?.addEventListener('submit', event => handleFormSubmit(event, 'COBERTURA'));
+
+// Logos de produtos: se a imagem não carregar, mostra o nome como etiqueta
+document.querySelectorAll('.product-logos img, .giga-choice img').forEach(img => {
+  const fallback = () => {
+    const tag = document.createElement('b');
+    tag.className = 'logo-fallback';
+    tag.textContent = img.alt;
+    img.replaceWith(tag);
+  };
+  if (img.complete && img.naturalWidth === 0) fallback();
+  else img.addEventListener('error', fallback, { once: true });
+});

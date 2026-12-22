@@ -107,3 +107,7 @@ footer{margin-top:0;padding-top:58px;border-top:0}
 @media(max-width:980px){.purpose-grid{grid-template-columns:1fr}.purpose-card{display:grid;grid-template-columns:minmax(240px,.8fr) 1.2fr}.purpose-card img{height:100%;min-height:260px}}
 @media(max-width:620px){.purpose-heading{margin-top:52px}.purpose-card{display:flex}.purpose-card img{height:210px;min-height:0}.purpose-card>div{padding:21px}.purpose-card h3{font-size:22px}}
 
+
+/* Fallback quando o logo do produto não carrega */
+.logo-fallback{display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:#0b2a6b;color:#fff;font-size:13px;font-weight:800;letter-spacing:.2px;line-height:1.2}
+.product-logos img[src^="assets/logos/"],.giga-choice img[src^="assets/logos/"]{width:40px;max-width:none;height:40px;border-radius:9px;object-fit:cover}

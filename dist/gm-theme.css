@@ -111,3 +111,4 @@ footer{margin-top:0;padding-top:58px;border-top:0}
 /* Fallback quando o logo do produto não carrega */
 .logo-fallback{display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;background:#0b2a6b;color:#fff;font-size:13px;font-weight:800;letter-spacing:.2px;line-height:1.2}
 .product-logos img[src^="assets/logos/"],.giga-choice img[src^="assets/logos/"]{width:40px;max-width:none;height:40px;border-radius:9px;object-fit:cover}
+.product-logos img[src$="telecine.svg"],.giga-choice img[src$="telecine.svg"]{width:auto;height:34px;border-radius:0;object-fit:contain}
